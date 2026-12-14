@@ -470,25 +470,29 @@ Release on `v*` tags: amd64 + arm64 tarballs + `checksums.txt`.
    gaps, security headers, method checks (405), no mutation routes.
 7. Installer — `bash -n` + `shellcheck` in CI; behavior verified on the dev host (target host is the gate).
 
-## 14. Provisional tracer-bullet tickets (refined into the tracker by `/to-tickets` after the grill)
+## 14. Tracer-bullet tickets — published on GitHub
 
-| # | Ticket | Blocked by | Delivers |
+The spec is [macedot/ProxUPS#1](https://github.com/macedot/ProxUPS/issues/1); the tickets are its
+sub-issues with native blocking edges (label `ready-for-agent`; the v1.1 ticket carries
+`enhancement` instead). Frontier when published: #2 and #3.
+
+| Issue | Ticket | Blocked by | Delivers |
 |---|---|---|---|
-| T0 | **Spike on the dev host**: `apt install nut-server`, `ups.conf` `[ups] driver=nutdrv_qx port=auto vendorid=0665 productid=5161`, `MODE=netserver`, `LISTEN 127.0.0.1 3493`, start driver + upsd; observe 24 h (`upsc ups`, `driver.state`, stale periods, dmesg); `upsdrvctl -t shutdown` dry run only; write `docs/research/spike-the dev host-nut.md` (dialect, variable set, disconnect behaviour under polling, desync/overflow signatures, maker via `upsc ups ups.mfr`/`device.mfr`) | [Q4 ✓] | Facts that de-risk R1/R2/R9 and the fixture corpus |
-| T1 | Scaffold: module, `cmd/`, `internal/`, Makefile, CI (vet/race/gosec, `GOTOOLCHAIN=local`), release workflow, LICENSE, README stub, GLOSSARY | — | A green CI on an empty daemon |
-| T2 | Config package (incl. `tiers`) + `examples/config.example.yaml` | T1 | Strict config with every default asserted |
-| T3 | NUT client + fake-upsd harness + fixtures from T0 → `proxups -check` prints variables on the dev host | T0, T2 | First vertical slice, demoable |
-| T4 | Store: schema (incl. `actions`), `Append`, `Latest`, `Series` (buckets + LTTB), `Events`, `Actions`, `Prune` | T1 | History survives restarts |
-| T5 | Sampler loop + events + `-once` + `status.json`; service installed on the dev host and collecting | T3, T4 | Data flowing on the real host |
-| T6 | HTTP API + auth + public version + healthz | T4 | `/api/status`, `/api/series`, `/api/events`, `/api/actions` |
-| T7 | Dashboard page (header, charts, ranges, events, stale banner, theme) | T6 | The user-visible product |
-| T8 | Installer + uninstaller + systemd unit + NUT provisioning + PVE token/ACL/CA copy + logrotate | T5, T7 | `curl \| bash` on a clean host |
-| T9 | Plugin package `plugin/proxups/` (+ `collector/status.py`, block, lang) + README + PR to ProxMenux develop | T8, T13 | Tab + shedding block in the Monitor |
-| T10 | Docs: README (install, config, security model), config example, runbook reference in the homelab skill | T8, T13 | Users can install and trust it |
-| T11 | (v1.1) `upsmon` shutdown integration with Proxmox ordering + pull-the-plug drill | T8, [Q3 ✓] | Host survives an outage and comes back |
-| T12 | `pve` client + fake PVE API (TLS `httptest`): token auth, `status/current`, `shutdown`→UPID→stopped, `stop`, `start`, 403/x509/timeout mapping; `proxups -check-pve` lists the configured guests and their permissions | T2 | A verified, least-privilege control path |
-| T13 | `shed`: tier evaluation + executor + restore + `actions` audit + `-simulate` (dry-run default); dashboard shedding panel + `status.json` fields | T5, T12 | Tiers stop guests in a simulated outage and restore them — logged, nothing touched |
-| T14 | Live drill on the dev host: `dry_run: false` with a throwaway guest, `-simulate ob`, watch the PVE task log, then `ol` → restore; flip back to dry-run until a real outage or a pull-the-plug test | T13, T8 | Proof the feature behaves on the real host |
+| [#2](https://github.com/macedot/ProxUPS/issues/2) | Spike: NUT on the dev host and the fixture corpus | — | Facts that de-risk R1/R2/R9; fixtures |
+| [#3](https://github.com/macedot/ProxUPS/issues/3) | Scaffold the repository with CI and release workflow | — | A green CI on an empty daemon |
+| [#4](https://github.com/macedot/ProxUPS/issues/4) | Config package with tiers | #3 | Strict config, every default asserted |
+| [#5](https://github.com/macedot/ProxUPS/issues/5) | NUT protocol client, fake upsd, `-check` | #4 | First vertical slice, demoable |
+| [#6](https://github.com/macedot/ProxUPS/issues/6) | SQLite history store (rollups, events, actions) | #3 | History survives restarts |
+| [#7](https://github.com/macedot/ProxUPS/issues/7) | Sampler loop, events, `status.json`, `-once` | #5, #6 | Data flowing on the dev host |
+| [#8](https://github.com/macedot/ProxUPS/issues/8) | HTTP API, token auth, public version, healthz | #6 | `/api/status`, `/api/series`, `/api/events`, `/api/actions` |
+| [#9](https://github.com/macedot/ProxUPS/issues/9) | Dashboard (charts, events, ranges, theme) | #8 | The user-visible product |
+| [#10](https://github.com/macedot/ProxUPS/issues/10) | Proxmox API client, fake PVE API, `-check-pve` | #4 | A verified, least-privilege control path |
+| [#11](https://github.com/macedot/ProxUPS/issues/11) | Load shedding: tiers, executor, restore, `-simulate`, panel | #7, #8, #10 | Tiers stop/start guests in a simulated outage — logged |
+| [#12](https://github.com/macedot/ProxUPS/issues/12) | Installer, uninstaller, systemd, NUT provisioning, PVE token | #7, #9, #10 | `curl \| bash` on a clean host |
+| [#13](https://github.com/macedot/ProxUPS/issues/13) | ProxMenux plugin package and pull request | #11, #12 | Tab + shedding block in the Monitor |
+| [#14](https://github.com/macedot/ProxUPS/issues/14) | README, config example, runbook | #11, #12 | Users can install and trust it |
+| [#15](https://github.com/macedot/ProxUPS/issues/15) | Live shedding drill on the dev host | #11, #12 | Proof the feature behaves on the real host |
+| [#16](https://github.com/macedot/ProxUPS/issues/16) | v1.1: `upsmon` host shutdown with Proxmox ordering + drill | #12 | Host survives an outage and comes back |
 
 ## 15. Open decisions
 
